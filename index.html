@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sangeetha Narreddy — Snowflake Data Engineer</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0a0f1e;
+      --deep: #0d1530;
+      --card: #111827;
+      --border: #1e2d4a;
+      --ice: #c8e6f5;
+      --sky: #5db8e8;
+      --frost: #a8d5f0;
+      --snow: #e8f4fb;
+      --white: #f0f6ff;
+      --muted: #6b8cad;
+      --accent: #38bdf8;
+      --accent2: #0ea5e9;
+      --gold: #f0b429;
+      --text: #cdddf0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--navy);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise Texture Overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    /* ── Animated background mesh ── */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-mesh::before {
+      content: '';
+      position: absolute;
+      width: 900px; height: 900px;
+      top: -300px; right: -200px;
+      background: radial-gradient(circle, rgba(56,189,248,0.08) 0%, transparent 70%);
+      animation: drift1 20s ease-in-out infinite alternate;
+    }
+    .bg-mesh::after {
+      content: '';
+      position: absolute;
+      width: 700px; height: 700px;
+      bottom: -200px; left: -100px;
+      background: radial-gradient(circle, rgba(14,165,233,0.06) 0%, transparent 70%);
+      animation: drift2 25s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 { from { transform: translate(0,0) scale(1); } to { transform: translate(-80px,60px) scale(1.1); } }
+    @keyframes drift2 { from { transform: translate(0,0) scale(1); } to { transform: translate(60px,-40px) scale(1.15); } }
+
+    /* ── Layout ── */
+    .wrapper { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1.2rem 0;
+      background: rgba(10,15,30,0.75);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(56,189,248,0.1);
+    }
+    nav .inner {
+      max-width: 1100px; margin: 0 auto; padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem; letter-spacing: 0.15em;
+      color: var(--accent); text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem; letter-spacing: 0.1em;
+      color: var(--muted); text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── Hero ── */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 8rem 0 5rem;
+    }
+    .hero-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem; letter-spacing: 0.25em;
+      color: var(--accent); text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .hero-tag::before {
+      content: ''; display: block;
+      width: 40px; height: 1px;
+      background: var(--accent);
+    }
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      line-height: 1.05;
+      color: var(--white);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+    h1 em { color: var(--accent); font-style: italic; }
+    .hero-title {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      letter-spacing: 0.15em;
+      color: var(--sky);
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+    }
+    .hero-summary {
+      max-width: 600px;
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 2.5rem;
+    }
+    .hero-contacts {
+      display: flex; flex-wrap: wrap; gap: 1rem;
+      margin-bottom: 3rem;
+    }
+    .contact-pill {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--frost);
+      background: rgba(56,189,248,0.07);
+      border: 1px solid rgba(56,189,248,0.2);
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .contact-pill:hover { background: rgba(56,189,248,0.15); border-color: var(--accent); color: var(--accent); }
+    .contact-pill svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    .hero-stats {
+      display: flex; gap: 3rem; flex-wrap: wrap;
+    }
+    .stat { }
+    .stat-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.5rem;
+      color: var(--white);
+      line-height: 1;
+    }
+    .stat-num span { color: var(--accent); }
+    .stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 0.2rem;
+    }
+
+    /* ── Section Headers ── */
+    .section { padding: 6rem 0; }
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem; letter-spacing: 0.3em;
+      color: var(--accent); text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      color: var(--white); line-height: 1.1;
+      margin-bottom: 3rem;
+    }
+    h2 em { font-style: italic; color: var(--sky); }
+
+    /* ── Tech Grid ── */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.75rem;
+    }
+    .tech-chip {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.7rem 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--frost);
+      transition: all 0.25s;
+      cursor: default;
+    }
+    .tech-chip:hover {
+      border-color: var(--accent);
+      background: rgba(56,189,248,0.07);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .tech-chip::before {
+      content: '▸';
+      color: var(--accent);
+      font-size: 0.65rem;
+    }
+
+    /* ── Experience Timeline ── */
+    .timeline { position: relative; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+    }
+
+    .project-card {
+      position: relative;
+      margin-left: 2.5rem;
+      margin-bottom: 3rem;
+      padding: 2rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: all 0.3s;
+    }
+    .project-card:hover {
+      border-color: rgba(56,189,248,0.3);
+      transform: translateX(4px);
+      box-shadow: 0 8px 40px rgba(56,189,248,0.06);
+    }
+    .project-card::before {
+      content: '';
+      position: absolute;
+      left: -2.85rem; top: 2rem;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .project-meta {
+      display: flex; flex-wrap: wrap; gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .meta-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 0.08em;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .meta-client { background: rgba(240,180,41,0.12); color: var(--gold); border: 1px solid rgba(240,180,41,0.2); }
+    .meta-role { background: rgba(56,189,248,0.1); color: var(--accent); border: 1px solid rgba(56,189,248,0.2); }
+    .meta-duration { background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid var(--border); }
+
+    h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--white); margin-bottom: 0.75rem;
+    }
+    .project-desc {
+      font-size: 0.93rem; color: var(--muted);
+      margin-bottom: 1.25rem;
+      line-height: 1.75;
+    }
+    .tech-used {
+      display: flex; flex-wrap: wrap; gap: 0.4rem;
+      margin-bottom: 1.25rem;
+    }
+    .tech-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.6rem;
+      background: rgba(56,189,248,0.08);
+      border: 1px solid rgba(56,189,248,0.15);
+      border-radius: 4px;
+      color: var(--sky);
+    }
+
+    .resp-list {
+      list-style: none;
+      display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    .resp-list li {
+      display: flex; gap: 0.75rem;
+      font-size: 0.9rem; color: var(--text);
+      line-height: 1.6;
+    }
+    .resp-list li::before {
+      content: '→';
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 0.05rem;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ── Skills highlight ── */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .skill-card {
+      padding: 1.75rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: all 0.3s;
+    }
+    .skill-card:hover {
+      border-color: rgba(56,189,248,0.3);
+      box-shadow: 0 4px 30px rgba(56,189,248,0.05);
+    }
+    .skill-icon {
+      font-size: 1.5rem; margin-bottom: 0.75rem;
+    }
+    .skill-card h4 {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+    .skill-card p {
+      font-size: 0.85rem; color: var(--muted); line-height: 1.6;
+    }
+
+    /* ── Education ── */
+    .edu-card {
+      padding: 2rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex; gap: 1.5rem; align-items: flex-start;
+      max-width: 600px;
+    }
+    .edu-icon {
+      width: 50px; height: 50px;
+      background: rgba(56,189,248,0.1);
+      border: 1px solid rgba(56,189,248,0.2);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; flex-shrink: 0;
+    }
+    .edu-info h4 {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600; font-size: 1rem;
+      color: var(--white); margin-bottom: 0.3rem;
+    }
+    .edu-info p { font-size: 0.85rem; color: var(--muted); }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin: 0;
+    }
+
+    /* ── Footer ── */
+    footer {
+      padding: 3rem 0;
+      text-align: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    footer span { color: var(--accent); }
+
+    /* ── Animations ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeUp 0.7s ease forwards;
+    }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.35s; }
+    .delay-4 { animation-delay: 0.5s; }
+    .delay-5 { animation-delay: 0.65s; }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .hero-stats { gap: 1.5rem; }
+      .project-card { margin-left: 1.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="inner">
+    <a class="nav-logo" href="#">SN://resume</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#education">Education</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="about">
+  <div class="wrapper">
+    <div id="hero">
+      <div>
+        <div class="hero-tag fade-up">Available for new opportunities</div>
+        <h1 class="fade-up delay-1">Sangeetha<br/><em>Narreddy</em></h1>
+        <div class="hero-title fade-up delay-2">Snowflake Data Engineer</div>
+        <p class="hero-summary fade-up delay-3">
+          Results-driven data engineer with 3+ years building high-performance data warehouses,
+          ETL/ELT pipelines, and scalable cloud data solutions. Specializing in Snowflake architecture,
+          DBT modeling, and cross-platform data integration across AWS and Azure ecosystems.
+        </p>
+        <div class="hero-contacts fade-up delay-4">
+          <a class="contact-pill" href="mailto:nsangeethareddy2003@gmail.com">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            nsangeethareddy2003@gmail.com
+          </a>
+          <a class="contact-pill" href="tel:+918019385679">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.18 2 2 0 012.18 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 7.09a16 16 0 006 6l.61-.61a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/></svg>
+            +91 80193 85679
+          </a>
+          <span class="contact-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Bangalore, India
+          </span>
+        </div>
+        <div class="hero-stats fade-up delay-5">
+          <div class="stat">
+            <div class="stat-num">3<span>.1</span></div>
+            <div class="stat-label">Years Experience</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">3<span>+</span></div>
+            <div class="stat-label">Major Clients</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">30<span>%</span></div>
+            <div class="stat-label">ETL Load Reduction</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CORE SKILLS HIGHLIGHTS -->
+<section class="section" id="skills">
+  <div class="wrapper">
+    <div class="section-label">Expertise</div>
+    <h2>Core <em>Capabilities</em></h2>
+
+    <div class="skills-grid" style="margin-bottom:3rem;">
+      <div class="skill-card">
+        <div class="skill-icon">❄️</div>
+        <h4>Snowflake Architecture</h4>
+        <p>Single & multi-cluster warehouses, micro-partitioning, clustering, Time Travel, Fail-safe, Zero-Copy Cloning, and SnowPipe pipelines.</p>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🔄</div>
+        <h4>ETL / ELT Engineering</h4>
+        <p>End-to-end pipeline development with IBM DataStage, Matillion, Azure Data Factory and automated scheduling via Control-M.</p>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🧱</div>
+        <h4>DBT Modeling</h4>
+        <p>Foundation, Transformation & Consumption models. Macros (Source, Ref, Config), Seeds, incremental models, and Dev→QA→Prod deployment.</p>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">☁️</div>
+        <h4>Cloud Platforms</h4>
+        <p>AWS S3 for data staging, Azure Blob Storage integration, ADF pipelines, and Snowflake Private Listings for vendor data ingestion.</p>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">⚡</div>
+        <h4>Query Optimization</h4>
+        <p>CTEs, window functions, recursive queries, micro-partitioning, result reuse, and caching strategies for maximum performance.</p>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🔐</div>
+        <h4>Security & Governance</h4>
+        <p>Role-Based Access Control (RBAC), secure data sharing, SCD Type 2 for historical dimensions, and compliance-ready audit tracking.</p>
+      </div>
+    </div>
+
+    <div class="section-label" style="margin-bottom:1rem;">Technologies</div>
+    <div class="tech-grid">
+      <div class="tech-chip">Snowflake</div>
+      <div class="tech-chip">SQL</div>
+      <div class="tech-chip">DBT</div>
+      <div class="tech-chip">Teradata</div>
+      <div class="tech-chip">Control-M</div>
+      <div class="tech-chip">Matillion</div>
+      <div class="tech-chip">Azure Data Factory</div>
+      <div class="tech-chip">AWS S3</div>
+      <div class="tech-chip">IBM DataStage</div>
+      <div class="tech-chip">Python</div>
+      <div class="tech-chip">GitHub</div>
+      <div class="tech-chip">Jira</div>
+      <div class="tech-chip">Unix</div>
+      <div class="tech-chip">Oracle</div>
+      <div class="tech-chip">Power BI</div>
+      <div class="tech-chip">Qlik Sense</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXPERIENCE -->
+<section class="section" id="experience">
+  <div class="wrapper">
+    <div class="section-label">Work History</div>
+    <h2>Project <em>Experience</em></h2>
+
+    <div class="timeline">
+
+      <!-- Project 3 -->
+      <div class="project-card">
+        <div class="project-meta">
+          <span class="meta-tag meta-client">Fruit of the Loom</span>
+          <span class="meta-tag meta-role">Snowflake Developer</span>
+          <span class="meta-tag meta-duration">Nov 2025 – Mar 2026 · Sourcemash Technologies</span>
+        </div>
+        <h3>Enterprise Apparel Data Warehouse</h3>
+        <p class="project-desc">
+          Global apparel company managing large-scale sales, supply chain, and POS data via Snowflake
+          and Teradata warehouses powering high-performance analytics and enterprise reporting.
+        </p>
+        <div class="tech-used">
+          <span class="tech-badge">Snowflake</span>
+          <span class="tech-badge">Teradata</span>
+          <span class="tech-badge">Control-M</span>
+          <span class="tech-badge">SQL</span>
+          <span class="tech-badge">IBM DataStage</span>
+          <span class="tech-badge">ELT</span>
+          <span class="tech-badge">Power BI</span>
+        </div>
+        <ul class="resp-list">
+          <li>Automated repetitive data management using SQL scripts and orchestrated all ELT/analytical jobs via Control-M, reducing manual effort and improving data accuracy.</li>
+          <li>Managed end-to-end ETL pipelines using IBM DataStage to extract Oracle transactional data (orders, invoices, shipments, inventory, GL, customer, pricing) and load into Teradata and Snowflake.</li>
+          <li>Developed efficient SQL scripts using window functions, CTEs, recursive queries, and complex joins for data transformation and analytical reporting.</li>
+          <li>Built scalable data models aligned with Medallion Architecture ensuring data integrity and reporting capabilities.</li>
+          <li>Implemented SCD Type 2 logic for pricing and cost dimensions to preserve historical changes and enable margin trend analysis.</li>
+          <li>Created XREF tables for surrogate keys to support dimension lookups and maintain referential integrity across layers.</li>
+          <li>Applied RFM Analysis, churn analysis, daily/monthly aggregations, and pivot/unpivot operations for transactional, inventory, and forecast reports.</li>
+          <li>Utilized Snowflake Private Listings to directly ingest POS data from Amazon, Walmart, and Target vendors.</li>
+          <li>Collaborated with business teams to align Power BI reports with dimensional models for finance, supply chain, and marketing analytics.</li>
+          <li>Led seamless data migration from Teradata to Snowflake including script conversion, object creation, unit testing, and post-migration validation.</li>
+        </ul>
+      </div>
+
+      <!-- Project 2 -->
+      <div class="project-card">
+        <div class="project-meta">
+          <span class="meta-tag meta-client">Comcast</span>
+          <span class="meta-tag meta-role">Snowflake Developer</span>
+          <span class="meta-tag meta-duration">Aug 2024 – Sep 2025 · Inventzo Systems</span>
+        </div>
+        <h3>Telecom Data Infrastructure Modernization</h3>
+        <p class="project-desc">
+          Modernizing Comcast's data infrastructure by migrating legacy SQL Server workloads to Snowflake's
+          cloud data warehouse — optimizing pipelines, implementing scalable data models, and automating
+          real-time data processing using DBT. Integrated with Qlik Sense for analytics.
+        </p>
+        <div class="tech-used">
+          <span class="tech-badge">Snowflake</span>
+          <span class="tech-badge">DBT</span>
+          <span class="tech-badge">Azure Data Factory</span>
+          <span class="tech-badge">AWS S3</span>
+          <span class="tech-badge">SQL</span>
+          <span class="tech-badge">Qlik Sense</span>
+        </div>
+        <ul class="resp-list">
+          <li>Transformed and optimized complex SQL Server queries into high-performance Snowflake queries using CTEs, enhancing efficiency and scalability.</li>
+          <li>Maximized query performance leveraging Snowflake's micro-partitioning, caching, clustering, and result reuse — significantly reducing execution time and costs.</li>
+          <li>Designed and built highly efficient DBT Foundation, Transformation, and Consumption models streamlining data transformation processes.</li>
+          <li>Led end-to-end migration of DBT models from Development → Quality → Production, maintaining data integrity and optimizing deployment workflows.</li>
+          <li>Enhanced modularity and reusability by leveraging DBT Macros (Source, Ref, Config) and implemented DBT Seeds for reference data management.</li>
+          <li>Automated DBT job scheduling for timely and consistent data refresh based on client requirements, improving analytics accuracy.</li>
+          <li>Conducted rigorous data validation ensuring 100% accuracy in transformed datasets before business reporting.</li>
+          <li>Developed mission-critical business reports including Due & Overdue Analysis, Sales Reports, and Master Data Insights.</li>
+          <li>Built interactive cost dashboards in Snowsight providing visibility into warehouse usage, query optimization, and cost efficiency strategies.</li>
+        </ul>
+      </div>
+
+      <!-- Project 1 -->
+      <div class="project-card">
+        <div class="project-meta">
+          <span class="meta-tag meta-client">Johnson & Johnson</span>
+          <span class="meta-tag meta-role">Snowflake Data Engineer</span>
+          <span class="meta-tag meta-duration">Jul 2022 – Feb 2024 · Lance Soft Engineering</span>
+        </div>
+        <h3>Pharma Data Processing Modernization</h3>
+        <p class="project-desc">
+          Johnson & Johnson required a modernized data processing solution to enhance operational efficiency,
+          data accuracy, automate validation, optimize ETL performance, and enable real-time insights for
+          better business decision-making across pharmaceutical and consumer health divisions.
+        </p>
+        <div class="tech-used">
+          <span class="tech-badge">Snowflake</span>
+          <span class="tech-badge">Matillion</span>
+          <span class="tech-badge">AWS S3</span>
+          <span class="tech-badge">Azure Data Factory</span>
+          <span class="tech-badge">Oracle</span>
+          <span class="tech-badge">DBT</span>
+        </div>
+        <ul class="resp-list">
+          <li>Designed and developed Orchestration and Transformation jobs in Matillion ensuring seamless data ingestion into Snowflake.</li>
+          <li>Automated ETL workflows by scheduling Matillion Orchestration jobs per business requirements, improving data availability and operational efficiency.</li>
+          <li>Configured Job Variables and Environment Variables enhancing workflow flexibility and reusability across multiple data pipelines.</li>
+          <li>Developed and optimized data transformation logic using Matillion components (Join, Filter, Distinct, Aggregate) for high-performance processing.</li>
+          <li>Implemented incremental data loads optimizing performance and reducing resource consumption for real-time data updates.</li>
+          <li>Integrated Snowflake with AWS S3 and Oracle enabling seamless data movement across multiple platforms.</li>
+          <li>Optimized Matillion ETL jobs by tuning SQL transformations and parallel processing, <strong style="color:var(--accent)">reducing data load time by 30%</strong>.</li>
+          <li>Performed rigorous data validation ensuring 100% data accuracy and integrity before ingestion into Snowflake.</li>
+          <li>Led migration of DBT models across Development, Quality, and Production environments ensuring smooth deployment and minimal downtime.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EDUCATION -->
+<section class="section" id="education">
+  <div class="wrapper">
+    <div class="section-label">Academic Background</div>
+    <h2><em>Education</em></h2>
+
+    <div class="edu-card">
+      <div class="edu-icon">🎓</div>
+      <div class="edu-info">
+        <h4>B.Sc. Computer Science</h4>
+        <p>Yogi Vamana University</p>
+        <p>Sri Vivekananda Degree College for Women</p>
+        <p style="color:var(--accent);font-family:'DM Mono',monospace;font-size:0.75rem;margin-top:0.5rem;">Kadapa, Andhra Pradesh</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrapper">
+    <p>Sangeetha Narreddy &nbsp;·&nbsp; <span>Snowflake Data Engineer</span> &nbsp;·&nbsp; Bangalore, India</p>
+    <p style="margin-top:0.5rem;">nsangeethareddy2003@gmail.com &nbsp;·&nbsp; +91 80193 85679</p>
+  </div>
+</footer>
+
+<script>
+  // Intersection Observer for scroll-triggered fade-ins
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.project-card, .skill-card, .tech-chip, .edu-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>
